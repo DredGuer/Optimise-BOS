@@ -1,0 +1,352 @@
+
+<style>
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.nb{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;color:var(--color-text-secondary);border:none;background:transparent;width:100%;text-align:left}
+.nb:hover{background:var(--color-background-tertiary);color:var(--color-text-primary)}
+.nb.on{background:var(--color-background-info);color:var(--color-text-info);font-weight:500}
+.pn{display:none}.pn.on{display:block}
+.bd{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500;white-space:nowrap}
+.ca{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;flex:1}
+</style>
+
+<h2 class="sr-only">BrainStormer OS — interface principale de gestion des projets d'optimisation</h2>
+
+<div style="display:flex;flex-direction:column;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;">
+
+  <!-- Header -->
+  <div style="background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <i class="ti ti-brain" style="font-size:19px;color:var(--color-text-info);" aria-hidden="true"></i>
+      <span style="font-weight:500;font-size:15px;">BrainStormer OS</span>
+      <span class="bd" style="background:var(--color-background-info);color:var(--color-text-info);">v0.2.0-alpha</span>
+      <span class="bd" style="background:var(--color-background-warning);color:var(--color-text-warning);">AGPL-3.0</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-text-secondary);">
+        <span id="sdot" style="width:8px;height:8px;border-radius:50%;background:var(--color-background-success);display:inline-block;animation:pulse 1.8s infinite;"></span>
+        <span id="stxt">Agent actif</span>
+      </div>
+      <button onclick="toggleAgent()" style="font-size:12px;padding:4px 10px;display:flex;align-items:center;gap:4px;">
+        <i class="ti ti-player-pause" id="atico" style="font-size:13px;" aria-hidden="true"></i>
+        <span id="atlbl">Pause</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div style="display:flex;">
+
+    <!-- Sidebar -->
+    <div style="width:168px;min-width:168px;background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);padding:10px 8px;display:flex;flex-direction:column;gap:3px;">
+      <button class="nb on" id="nb-new" onclick="showTab('new')"><i class="ti ti-plus" style="font-size:16px;" aria-hidden="true"></i>Nouveau projet</button>
+      <button class="nb" id="nb-res" onclick="showTab('res')"><i class="ti ti-chart-bar" style="font-size:16px;" aria-hidden="true"></i>Résultats</button>
+      <button class="nb" id="nb-mem" onclick="showTab('mem')"><i class="ti ti-database" style="font-size:16px;" aria-hidden="true"></i>Mémoire</button>
+      <button class="nb" id="nb-api" onclick="showTab('api')"><i class="ti ti-code" style="font-size:16px;" aria-hidden="true"></i>API</button>
+      <div style="margin-top:auto;padding-top:8px;border-top:0.5px solid var(--color-border-tertiary);">
+        <button class="nb" id="nb-set" onclick="showTab('set')"><i class="ti ti-settings" style="font-size:16px;" aria-hidden="true"></i>Paramètres</button>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div style="flex:1;padding:16px;min-width:0;">
+
+      <!-- ── Panel : Nouveau projet ── -->
+      <div class="pn on" id="pn-new">
+        <div style="margin-bottom:14px;">
+          <h2 style="font-size:18px;font-weight:500;margin:0 0 3px;">Nouveau projet</h2>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin:0;">Définis le problème, les contraintes et les objectifs.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:13px;">
+          <div>
+            <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px;" for="ptitle">Titre du projet</label>
+            <input type="text" id="ptitle" placeholder="Ex : Optimisation Steam Deck" style="width:100%;box-sizing:border-box;" />
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px;" for="pdesc">Description</label>
+            <textarea id="pdesc" placeholder="Décris la problématique en quelques lignes…" style="width:100%;box-sizing:border-box;min-height:58px;resize:vertical;font-size:13px;font-family:var(--font-sans);"></textarea>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <div style="flex:1;">
+              <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px;" for="pconstr">Contraintes <span style="font-size:11px;opacity:.6;">(une par ligne)</span></label>
+              <textarea id="pconstr" placeholder="30 FPS minimum&#10;Luminosité ≥ 70%" style="width:100%;box-sizing:border-box;min-height:68px;resize:vertical;font-size:12px;font-family:var(--font-mono);"></textarea>
+            </div>
+            <div style="flex:1;">
+              <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px;" for="pobj">Objectifs <span style="font-size:11px;opacity:.6;">(une par ligne)</span></label>
+              <textarea id="pobj" placeholder="Maximiser l'autonomie&#10;Stabilité des performances" style="width:100%;box-sizing:border-box;min-height:68px;resize:vertical;font-size:12px;font-family:var(--font-mono);"></textarea>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px;" for="paxes">Axes initiaux <span style="font-size:11px;opacity:.6;">(optionnel — séparés par virgule)</span></label>
+            <input type="text" id="paxes" placeholder="TDP, Fréquence GPU, Résolution, Mode avion…" style="width:100%;box-sizing:border-box;font-size:13px;" />
+          </div>
+          <div>
+            <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:6px;">Outils de test</div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" checked />MangoHud</label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" checked />CodeCarbon</label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" />Pytest</label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" />Script custom</label>
+            </div>
+          </div>
+          <div>
+            <button onclick="generateRoadmap()" style="padding:8px 18px;font-size:13px;display:flex;align-items:center;gap:6px;">
+              <i class="ti ti-rocket" style="font-size:14px;" aria-hidden="true"></i>Générer la roadmap ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- Roadmap preview -->
+        <div id="rp" style="display:none;margin-top:18px;">
+          <div class="ca">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <h3 style="font-size:15px;font-weight:500;margin:0;">Roadmap générée</h3>
+              <span class="bd" style="background:var(--color-background-warning);color:var(--color-text-warning);">En attente de validation</span>
+            </div>
+            <div id="rp-steps" style="display:flex;flex-direction:column;gap:7px;"></div>
+            <div style="display:flex;gap:8px;margin-top:14px;">
+              <button onclick="showTab('res')" style="padding:7px 14px;font-size:13px;display:flex;align-items:center;gap:5px;">
+                <i class="ti ti-check" style="font-size:13px;" aria-hidden="true"></i>Valider et lancer ↗
+              </button>
+              <button onclick="document.getElementById('rp').style.display='none'" style="padding:7px 14px;font-size:13px;display:flex;align-items:center;gap:5px;">
+                <i class="ti ti-edit" style="font-size:13px;" aria-hidden="true"></i>Modifier
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Panel : Résultats ── -->
+      <div class="pn" id="pn-res">
+        <div style="margin-bottom:14px;">
+          <h2 style="font-size:18px;font-weight:500;margin:0 0 3px;">Résultats</h2>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin:0;">Projet actif : <strong>Optimisation Steam Deck</strong></p>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:16px;">
+          <div class="stat"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">Tests total</div><div style="font-size:24px;font-weight:500;">12</div></div>
+          <div class="stat"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">Succès</div><div style="font-size:24px;font-weight:500;color:var(--color-text-success);">8</div></div>
+          <div class="stat"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">Échecs</div><div style="font-size:24px;font-weight:500;color:var(--color-text-danger);">4</div></div>
+          <div class="stat"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">Meilleure config</div><div style="font-size:14px;font-weight:500;">52 FPS · 4h15</div></div>
+        </div>
+        <div class="ca" style="padding:0;overflow:hidden;">
+          <table style="width:100%;font-size:13px;border-collapse:collapse;table-layout:fixed;">
+            <colgroup><col style="width:37%"/><col style="width:11%"/><col style="width:14%"/><col style="width:14%"/><col style="width:24%"/></colgroup>
+            <thead>
+              <tr style="background:var(--color-background-secondary);">
+                <th style="text-align:left;padding:9px 14px;font-weight:500;font-size:12px;color:var(--color-text-secondary);">Solution</th>
+                <th style="text-align:right;padding:9px 8px;font-weight:500;font-size:12px;color:var(--color-text-secondary);">FPS</th>
+                <th style="text-align:right;padding:9px 8px;font-weight:500;font-size:12px;color:var(--color-text-secondary);">Autonomie</th>
+                <th style="text-align:right;padding:9px 8px;font-weight:500;font-size:12px;color:var(--color-text-secondary);">Temp.</th>
+                <th style="text-align:center;padding:9px 14px;font-weight:500;font-size:12px;color:var(--color-text-secondary);">Statut</th>
+              </tr>
+            </thead>
+            <tbody id="res-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Panel : Mémoire ── -->
+      <div class="pn" id="pn-mem">
+        <div style="margin-bottom:14px;">
+          <h2 style="font-size:18px;font-weight:500;margin:0 0 3px;">Mémoire</h2>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin:0;">Historique complet — aucune idée testée deux fois.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="position:relative;flex:1;min-width:140px;">
+            <i class="ti ti-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--color-text-tertiary);pointer-events:none;" aria-hidden="true"></i>
+            <input type="text" id="msearch" placeholder="Rechercher…" style="width:100%;padding-left:30px;font-size:13px;box-sizing:border-box;" oninput="filterMem()" />
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="nb on" id="mf-all" onclick="setMF('all')" style="width:auto;padding:5px 10px;">Tout</button>
+            <button class="nb" id="mf-ok" onclick="setMF('ok')" style="width:auto;padding:5px 10px;">Succès</button>
+            <button class="nb" id="mf-ko" onclick="setMF('ko')" style="width:auto;padding:5px 10px;">Échecs</button>
+            <button class="nb" id="mf-rej" onclick="setMF('rej')" style="width:auto;padding:5px 10px;">Rejetés</button>
+          </div>
+        </div>
+        <div id="mlist" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- ── Panel : API ── -->
+      <div class="pn" id="pn-api">
+        <div style="margin-bottom:14px;">
+          <h2 style="font-size:18px;font-weight:500;margin:0 0 3px;">API REST</h2>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin:0;">Base URL : <code style="font-size:12px;background:var(--color-background-secondary);padding:2px 7px;border-radius:4px;font-family:var(--font-mono);">http://localhost:8000/api/v1</code></p>
+        </div>
+        <div style="margin-bottom:12px;padding:10px 14px;background:var(--color-background-warning);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-warning);display:flex;gap:8px;align-items:center;">
+          <i class="ti ti-lock" style="font-size:14px;flex-shrink:0;" aria-hidden="true"></i>
+          <span>Auth : <code style="font-family:var(--font-mono);">Authorization: Bearer &lt;token&gt;</code> — généré au démarrage dans <code style="font-family:var(--font-mono);">.env</code></span>
+        </div>
+        <div id="apil" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+
+      <!-- ── Panel : Paramètres ── -->
+      <div class="pn" id="pn-set">
+        <div style="margin-bottom:14px;">
+          <h2 style="font-size:18px;font-weight:500;margin:0 0 3px;">Paramètres</h2>
+        </div>
+        <div class="ca" style="display:flex;flex-direction:column;gap:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div><div style="font-size:13px;font-weight:500;">Modèle LLM</div><div style="font-size:12px;color:var(--color-text-secondary);">Modèle Ollama pour la génération d'idées</div></div>
+            <select style="font-size:13px;"><option>mistral:7b</option><option>llama3:8b</option><option>phi3:mini</option></select>
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div><div style="font-size:13px;font-weight:500;">Port API</div><div style="font-size:12px;color:var(--color-text-secondary);">Port d'écoute du serveur local</div></div>
+            <input type="number" value="8000" style="width:80px;font-size:13px;text-align:right;" />
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div><div style="font-size:13px;font-weight:500;">Obsidian vault</div><div style="font-size:12px;color:var(--color-text-secondary);">Chemin de sortie des rapports Markdown</div></div>
+            <input type="text" placeholder="~/Documents/Obsidian/NVNC" style="width:196px;font-size:12px;" />
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div><div style="font-size:13px;font-weight:500;">Agent en arrière-plan</div><div style="font-size:12px;color:var(--color-text-secondary);">Démarrage automatique via <code style="font-family:var(--font-mono);font-size:11px;">launchd</code></div></div>
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" checked />Activé</label>
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div><div style="font-size:13px;font-weight:500;">SQLite → Neo4j</div><div style="font-size:12px;color:var(--color-text-secondary);">Mémoire graphique avancée (projets complexes)</div></div>
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" />Activer Neo4j</label>
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);padding-top:12px;display:flex;justify-content:flex-end;">
+            <button style="padding:7px 16px;font-size:13px;">Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="background:var(--color-background-secondary);border-top:0.5px solid var(--color-border-tertiary);padding:6px 16px;display:flex;align-items:center;gap:20px;font-size:12px;color:var(--color-text-secondary);">
+    <span><i class="ti ti-clock" style="font-size:12px;vertical-align:-1px;" aria-hidden="true"></i> <span id="fts">—</span></span>
+    <span><i class="ti ti-list-check" style="font-size:12px;vertical-align:-1px;" aria-hidden="true"></i> File : <strong>3 tâches</strong></span>
+    <span><i class="ti ti-cpu" style="font-size:12px;vertical-align:-1px;" aria-hidden="true"></i> Ollama : <span style="color:var(--color-text-success);">connecté</span></span>
+    <span style="margin-left:auto;">Projet actif : <strong>Steam Deck Optim.</strong></span>
+  </div>
+</div>
+
+<script>
+const TABS = ['new','res','mem','api','set'];
+function showTab(t) {
+  TABS.forEach(id => {
+    document.getElementById('pn-'+id).classList.toggle('on', id===t);
+    document.getElementById('nb-'+id).classList.toggle('on', id===t);
+  });
+}
+
+let agentOn = true;
+function toggleAgent() {
+  agentOn = !agentOn;
+  const dot = document.getElementById('sdot');
+  const txt = document.getElementById('stxt');
+  const ico = document.getElementById('atico');
+  const lbl = document.getElementById('atlbl');
+  if (agentOn) {
+    dot.style.background = 'var(--color-background-success)';
+    dot.style.animation = 'pulse 1.8s infinite';
+    txt.textContent = 'Agent actif';
+    ico.className = 'ti ti-player-pause';
+    lbl.textContent = 'Pause';
+  } else {
+    dot.style.background = 'var(--color-background-warning)';
+    dot.style.animation = 'none';
+    dot.style.opacity = '1';
+    txt.textContent = 'Agent en pause';
+    ico.className = 'ti ti-player-play';
+    lbl.textContent = 'Reprendre';
+  }
+}
+
+function generateRoadmap() {
+  const title = document.getElementById('ptitle').value || 'Nouveau projet';
+  const steps = [
+    { label: 'Axe 1 — TDP réduit (5W → 10W, pas de 1W)', tag: 'En attente', c: 'warning' },
+    { label: 'Axe 2 — Résolution 960×600 + FSR activé', tag: 'En attente', c: 'warning' },
+    { label: 'Axe 3 — Mode avion + Bluetooth désactivé', tag: 'En attente', c: 'warning' },
+    { label: 'Wildcard — Kernel custom (à valider manuellement)', tag: 'À valider', c: 'info' },
+  ];
+  document.getElementById('rp-steps').innerHTML = steps.map((s,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);">
+      <span style="font-size:12px;font-weight:500;color:var(--color-text-tertiary);min-width:18px;">${i+1}</span>
+      <span style="flex:1;font-size:13px;">${s.label}</span>
+      <span class="bd" style="background:var(--color-background-${s.c});color:var(--color-text-${s.c});">${s.tag}</span>
+    </div>`).join('');
+  const rp = document.getElementById('rp');
+  rp.style.display = 'block';
+  rp.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+const resData = [
+  { sol:'Résolution réduite + Mode Avion', fps:52, aut:'4h15', tmp:'68°C', st:'Optimale', c:'success' },
+  { sol:'FSR + TDP 10W', fps:48, aut:'3h45', tmp:'70°C', st:'Bonne', c:'success' },
+  { sol:'TDP 8W + CPU 2.5GHz', fps:35, aut:'4h30', tmp:'65°C', st:'FPS limite', c:'warning' },
+  { sol:'TDP 5W seul', fps:28, aut:'4h50', tmp:'61°C', st:'Échec', c:'danger' },
+  { sol:'Mode avion (jeu en ligne)', fps:'—', aut:'—', tmp:'—', st:'Rejeté', c:'danger' },
+];
+document.getElementById('res-body').innerHTML = resData.map(r => `
+  <tr style="border-top:0.5px solid var(--color-border-tertiary);">
+    <td style="padding:9px 14px;font-size:13px;${r.c==='success'?'font-weight:500;':''}">${r.sol}</td>
+    <td style="padding:9px 8px;text-align:right;font-size:13px;">${r.fps}</td>
+    <td style="padding:9px 8px;text-align:right;font-size:13px;">${r.aut}</td>
+    <td style="padding:9px 8px;text-align:right;font-size:13px;">${r.tmp}</td>
+    <td style="padding:9px 14px;text-align:center;"><span class="bd" style="background:var(--color-background-${r.c});color:var(--color-text-${r.c});">${r.st}</span></td>
+  </tr>`).join('');
+
+const memData = [
+  { idea:'Résolution 960×600 + FSR + Mode Avion + TDP 10W', type:'ok', reason:'FPS 52 · 4h15 · 68°C — solution optimale retenue', time:'14:28' },
+  { idea:'FSR activé + TDP 10W', type:'ok', reason:'FPS 48 · 3h45 · 70°C — bonne configuration', time:'14:15' },
+  { idea:'TDP 8W + CPU 2.5GHz', type:'ok', reason:'FPS 35 · 4h30 — proche limite contrainte', time:'13:52' },
+  { idea:'TDP 5W seul', type:'ko', reason:'FPS 28 < 30 — contrainte violée', time:'13:30' },
+  { idea:'TDP 3W', type:'ko', reason:'FPS 18 < 30 — contrainte violée', time:'13:15' },
+  { idea:'GPU à 200MHz seul', type:'ko', reason:'FPS 12 < 30 — contrainte violée', time:'12:55' },
+  { idea:'Mode avion actif (jeu en ligne)', type:'rej', reason:'Rejeté — filtre logique : incompatible avec contrainte réseau', time:'13:10' },
+  { idea:'Jouer écran éteint', type:'rej', reason:'Rejeté — filtre logique : solution absurde', time:'12:58' },
+];
+let mf = 'all', ms = '';
+const mColors = { ok:'success', ko:'danger', rej:'warning' };
+const mLabels = { ok:'Succès', ko:'Échec', rej:'Rejeté' };
+function renderMem() {
+  const filtered = memData.filter(m => (mf==='all'||m.type===mf) && m.idea.toLowerCase().includes(ms.toLowerCase()));
+  document.getElementById('mlist').innerHTML = filtered.length ? filtered.map(m => `
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);">
+      <span class="bd" style="background:var(--color-background-${mColors[m.type]});color:var(--color-text-${mColors[m.type]});margin-top:1px;">${mLabels[m.type]}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.idea}</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;">${m.reason}</div>
+      </div>
+      <span style="font-size:11px;color:var(--color-text-tertiary);white-space:nowrap;">${m.time}</span>
+    </div>`).join('')
+  : '<div style="text-align:center;padding:24px;font-size:13px;color:var(--color-text-tertiary);">Aucun résultat</div>';
+}
+function setMF(f) {
+  mf = f;
+  ['all','ok','ko','rej'].forEach(id => {
+    const el = document.getElementById('mf-'+id);
+    if (el) el.classList.toggle('on', id===f);
+  });
+  renderMem();
+}
+function filterMem() { ms = document.getElementById('msearch').value; renderMem(); }
+renderMem();
+
+const endpoints = [
+  { m:'POST', p:'/projects', d:'Créer un nouveau projet' },
+  { m:'GET', p:'/projects', d:'Lister tous les projets' },
+  { m:'GET', p:'/projects/{id}', d:'Détail et statut d\'un projet' },
+  { m:'POST', p:'/projects/{id}/run', d:'Lancer les tests en arrière-plan' },
+  { m:'POST', p:'/projects/{id}/stop', d:'Stopper l\'agent (pause)' },
+  { m:'GET', p:'/projects/{id}/results', d:'Récupérer les résultats et métriques' },
+  { m:'GET', p:'/projects/{id}/memory', d:'Consulter la mémoire du projet' },
+  { m:'DELETE', p:'/projects/{id}', d:'Supprimer un projet et sa mémoire' },
+  { m:'GET', p:'/health', d:'Santé de l\'API + statut Ollama' },
+];
+const mc = { GET:'success', POST:'info', DELETE:'danger', PATCH:'warning' };
+document.getElementById('apil').innerHTML = endpoints.map(e => `
+  <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);">
+    <span class="bd" style="background:var(--color-background-${mc[e.m]||'info'});color:var(--color-text-${mc[e.m]||'info'});min-width:52px;text-align:center;font-family:var(--font-mono);">${e.m}</span>
+    <code style="font-family:var(--font-mono);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">/api/v1${e.p}</code>
+    <span style="font-size:12px;color:var(--color-text-secondary);white-space:nowrap;">${e.d}</span>
+  </div>`).join('');
+
+function updateClock() { document.getElementById('fts').textContent = new Date().toLocaleTimeString('fr-FR'); }
+updateClock();
+setInterval(updateClock, 1000);
+</script>
