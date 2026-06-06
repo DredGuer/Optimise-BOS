@@ -512,30 +512,6 @@
       // Initialize auth fields visibility
       document.getElementById('device-auth').addEventListener('change', updateAuthFields);
       updateAuthFields();
-      
-      // Update createProject to include device connection data
-      const originalCreateProject = window.createProject || function() {};
-      window.createProject = function() {
-        // Collect device connection data
-        const deviceData = {
-          device_type: document.getElementById('device-type').value || null,
-          device_host: document.getElementById('device-host').value || null,
-          device_port: parseInt(document.getElementById('device-port').value) || 22,
-          device_user: document.getElementById('device-user').value || null,
-          device_auth_type: document.getElementById('device-auth').value || 'password',
-          device_password: document.getElementById('device-password').value || null,
-          device_key_path: document.getElementById('device-key-path').value || null,
-          setup_commands: document.getElementById('setup-commands').value.split('\n').filter(l => l.trim()),
-          measure_commands: document.getElementById('measure-commands').value.split('\n').filter(l => l.trim()),
-          cleanup_commands: document.getElementById('cleanup-commands').value.split('\n').filter(l => l.trim())
-        };
-        
-        // Store device data in a way that createProject can access it
-        window.lastDeviceData = deviceData;
-        
-        // Call original createProject
-        originalCreateProject();
-      };
     </script>
 </body>
 </html>

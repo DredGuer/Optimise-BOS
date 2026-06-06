@@ -189,6 +189,20 @@ async function createProject() {
     if (document.getElementById('tool-pytest').checked) test_tools.push('Pytest');
     if (document.getElementById('tool-custom').checked) test_tools.push('Script custom');
     
+    // Device connection fields
+    const device_type = document.getElementById('device-type')?.value || null;
+    const device_host = document.getElementById('device-host')?.value || null;
+    const device_port = parseInt(document.getElementById('device-port')?.value) || 22;
+    const device_user = document.getElementById('device-user')?.value || null;
+    const device_auth = document.getElementById('device-auth')?.value || 'password';
+    const device_password = document.getElementById('device-password')?.value || null;
+    const device_key_path = document.getElementById('device-key-path')?.value || null;
+    
+    // Custom commands
+    const setup_commands = document.getElementById('setup-commands')?.value.split('\n').filter(c => c.trim()) || [];
+    const measure_commands = document.getElementById('measure-commands')?.value.split('\n').filter(c => c.trim()) || [];
+    const cleanup_commands = document.getElementById('cleanup-commands')?.value.split('\n').filter(c => c.trim()) || [];
+    
     if (!title) {
         showError('Le titre est obligatoire');
         return;
@@ -206,7 +220,19 @@ async function createProject() {
             objectives: objectives,
             axes: axes,
             wildcards: wildcards,
-            test_tools: test_tools
+            test_tools: test_tools,
+            // Device connection
+            device_type: device_type,
+            device_host: device_host,
+            device_port: device_port,
+            device_user: device_user,
+            device_auth_type: device_auth,
+            device_password: device_password,
+            device_key_path: device_key_path,
+            // Custom commands
+            setup_commands: setup_commands,
+            measure_commands: measure_commands,
+            cleanup_commands: cleanup_commands
         });
         
         document.getElementById('created-id').textContent = data.id;
